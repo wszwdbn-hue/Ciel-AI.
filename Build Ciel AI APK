@@ -1,0 +1,42 @@
+name: Build Ciel AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q CielAI_Android_18plus_Prototype-2.zip -d project
+
+      - name: Build APK
+        run: |
+          chmod +x $(find project -name gradlew | head -n 1)
+          cd "$(dirname "$(find "$GITHUB_WORKSPACE/project" -name gradlew | head -n 1)")"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ciel-AI-APK
+          path: project/**/build/outputs/apk/debug/*.apk
