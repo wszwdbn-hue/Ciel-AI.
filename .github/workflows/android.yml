@@ -1,4 +1,4 @@
-name: Ciel AI - APK Builder
+name: Build Ciel AI APK
 
 on:
   workflow_dispatch:
